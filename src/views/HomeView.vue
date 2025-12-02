@@ -5,8 +5,8 @@
       <p>基于 ECharts 的交互式数据图表</p>
     </div>
 
-    <div class="charts-grid">
-      <!-- 柱状图 -->
+    <div class=" charts-grid">
+      <!-- 展示柱状图 -->
       <div class="chart-card">
         <h3>月度销售趋势</h3>
         <div ref="barChartRef" class="chart-container"></div>
