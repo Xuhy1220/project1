@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图表测试页面</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+        }
+
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .test-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #303133;
+        }
+
+        .chart-test {
+            width: 100%;
+            height: 300px;
+            margin-bottom: 20px;
+            border: 1px solid #e4e7ed;
+            border-radius: 4px;
+        }
+    </style>
+    <!-- 引入ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+    <div class="test-container">
+        <h1>图表测试页面</h1>
+
+        <div class="test-section">
+            <div class="test-title">1. 基础ECharts测试</div>
+            <div id="basic-chart" class="chart-test"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">2. 模拟数据图表测试</div>
+            <div id="simulated-chart" class="chart-test"></div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">3. 省份用电占比测试</div>
+            <div id="province-chart" class="chart-test"></div>
+        </div>
+    </div>
+
+    <script>
+        // 测试1: 基础ECharts图表
+        const basicChart = echarts.init(document.getElementById('basic-chart'));
+        const basicOption = {
+            title: {
+                text: '基础ECharts测试',
+                left: 'center'
+            },
+            tooltip: {},
+            legend: {
+                data:['销量'],
+                bottom: 10
+            },
+            xAxis: {
+                data: ["衬衫","羊毛衫","雪纺衫","裤子","高跟鞋","袜子"]
+            },
+            yAxis: {},
+            series: [{
+                name: '销量',
+                type: 'bar',
+                data: [5, 20, 36, 10, 10, 20]
+            }]
+        };
+        basicChart.setOption(basicOption);
+
+        // 测试2: 模拟用电趋势数据
+        const simulatedChart = echarts.init(document.getElementById('simulated-chart'));
+
+        // 生成模拟数据
+        const generateSimulatedData = (days = 30) => {
+            const data = [];
+            const now = new Date();
+
+            for (let i = 0; i < days; i++) {
+                const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - i - 1));
+                const label = (date.getMonth() + 1) + '/' + date.getDate();
+                const value = Math.floor(Math.random() * 1000) + 500;
+                const growthRate = (Math.random() * 20 - 10).toFixed(2);
+
+                data.push({
+                    date: label,
+                    value: value,
+                    growthRate: growthRate
+                });
+            }
+
+            return data;
+        };
+
+        const simulatedData = generateSimulatedData();
+        const simulatedOption = {
+            title: {
+                text: '用电趋势分析测试',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: {
+                    type: 'cross'
+                }
+            },
+            legend: {
+                data: ['用电量', '增长率'],
+                bottom: 10
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '15%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: simulatedData.map(item => item.date),
+                axisLabel: {
+                    rotate: 45
+                }
+            },
+            yAxis: [
+                {
+                    type: 'value',
+                    name: '用电量(kWh)',
+                    position: 'left'
+                },
+                {
+                    type: 'value',
+                    name: '增长率(%)',
+                    position: 'right'
+                }
+            ],
+            series: [
+                {
+                    name: '用电量',
+                    type: 'line',
+                    data: simulatedData.map(item => item.value),
+                    smooth: true,
+                    lineStyle: {
+                        width: 3,
+                        color: '#409eff'
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(64, 158, 255, 0.3)' },
+                            { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }
+                        ])
+                    }
+                },
+                {
+                    name: '增长率',
+                    type: 'bar',
+                    yAxisIndex: 1,
+                    data: simulatedData.map(item => parseFloat(item.growthRate)),
+                    itemStyle: {
+                        color: (params) => {
+                            return params.value >= 0 ? '#67c23a' : '#f56c6c';
+                        },
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                }
+            ]
+        };
+        simulatedChart.setOption(simulatedOption);
+
+        // 测试3: 省份用电占比
+        const provinceChart = echarts.init(document.getElementById('province-chart'));
+
+        const provinceData = [
+            { name: '北京', value: 120, percentage: 15 },
+            { name: '上海', value: 150, percentage: 18.75 },
+            { name: '广东', value: 180, percentage: 22.5 },
+            { name: '江苏', value: 100, percentage: 12.5 },
+            { name: '浙江', value: 90, percentage: 11.25 },
+            { name: '山东', value: 60, percentage: 7.5 }
+        ];
+
+        const provinceOption = {
+            title: {
+                text: '省份用电占比测试',
+                left: 'center'
+            },
+            tooltip: {
+                trigger: 'item',
+                formatter: (params) => {
+                    return `${params.name}<br/>` +
+                           `${params.marker}用电量: ${params.value} kWh<br/>` +
+                           `占比: ${params.percentage}%`;
+                }
+            },
+            legend: {
+                orient: 'vertical',
+                left: 'left',
+                top: 'center'
+            },
+            series: [
+                {
+                    name: '省份用电占比',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['60%', '50%'],
+                    data: provinceData.map(item => ({
+                        name: item.name,
+                        value: item.value,
+                        percentage: item.percentage
+                    })),
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    },
+                    label: {
+                        formatter: '{b}: {d}%'
+                    }
+                }
+            ]
+        };
+        provinceChart.setOption(provinceOption);
+
+        // 窗口大小变化时自动调整图表
+        window.addEventListener('resize', () => {
+            basicChart.resize();
+            simulatedChart.resize();
+            provinceChart.resize();
+        });
+
+        console.log('图表测试页面加载完成');
+        console.log('基础图表数据:', basicOption);
+        console.log('模拟趋势数据:', simulatedData);
+        console.log('省份占比数据:', provinceData);
+    </script>
+</body>
+</html>
