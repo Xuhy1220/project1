@@ -18,6 +18,11 @@ const router = createRouter({
       path: '/dashboard',
       name: 'dashboard',
       component: () => import('../views/ElectricityDashboardView.vue')
+    },
+    {
+      path: '/rich-editor',
+      name: 'richEditor',
+      component: () => import('../views/RichEditor.vue')
     }
   ]
 })

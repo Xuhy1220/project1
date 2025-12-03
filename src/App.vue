@@ -6,6 +6,7 @@
         <router-link to="/" class="nav-link" active-class="active">Home</router-link>
         <router-link to="/physics" class="nav-link" active-class="active">Physics Demo</router-link>
         <router-link to="/dashboard" class="nav-link" active-class="active">Electricity Dashboard</router-link>
+        <router-link to="/rich-editor" class="nav-link" active-class="active">Rich Editor</router-link>
       </nav>
     </header>
     <main class="main">

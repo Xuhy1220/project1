@@ -11,6 +11,9 @@
   "dependencies": {
     "echarts": "^5.4.3",
     "element-plus": "^2.11.9",
+    "lodash.debounce": "^4.0.8",
+    "prismjs": "^1.30.0",
+    "quill": "^2.0.3",
     "vue": "^3.3.4",
     "vue-draggable-next": "^2.3.0",
     "vue-router": "^4.0.13"
