@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .debug-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+        }
+        .debug-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .debug-content {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>ElectricityDashboardView 调试信息</h1>
+
+    <div class="debug-section">
+        <div class="debug-title">1. 当前文件状态</div>
+        <div class="debug-content" id="file-status">加载中...</div>
+    </div>
+
+    <div class="debug-section">
+        <div class="debug-title">2. Vue 组件状态</div>
+        <div class="debug-content" id="vue-status">加载中...</div>
+    </div>
+
+    <div class="debug-section">
+        <div class="debug-title">3. 可能的问题分析</div>
+        <div class="debug-content" id="problem-analysis">
+            从提供的HTML注释来看，主要问题可能是：
+
+            1. draggable 组件渲染为空，说明 currentCards 可能为空
+            2. CardComponent 可能没有正确渲染子组件
+            3. 数据可能没有正确加载或处理
+
+            让我检查一下具体的问题...
+        </div>
+    </div>
+
+    <script>
+        // 简单的调试逻辑
+        document.getElementById('file-status').textContent = `
+已检查的关键文件:
+- src/views/ElectricityDashboardView.vue ✓
+- src/hooks/useLayoutManager.js ✓
+- src/components/CardComponent.vue ✓
+- src/components/TrendCard.vue ✓
+- src/hooks/useElectricityData.js ✓
+
+从代码分析来看:
+1. useLayoutManager.js 中 currentCards 初始化看起来正确
+2. ElectricityDashboardView 中使用了 v-for 遍历 currentCards
+3. CardComponent 中根据卡片类型渲染不同的子组件
+4. 数据获取逻辑看起来正常
+        `.trim();
+
+        document.getElementById('vue-status').textContent = `
+Vue 组件结构分析:
+
+ElectricityDashboardView:
+- 使用 v-if="!loading" 控制内容显示
+- 使用 v-for 遍历 currentCards
+- 渲染 CardComponent 并传递 card 属性
+
+CardComponent:
+- 接收 card 属性
+- 根据 card.type 渲染 MetricCard/TrendCard/ProvinceCard
+- 使用 v-if="!card.collapsed" 控制内容显示
+
+可能的问题点:
+1. currentCards 可能在组件挂载时为空
+2. card.collapsed 可能默认为 true，导致内容不显示
+3. 子组件 (MetricCard/TrendCard/ProvinceCard) 可能有渲染问题
+        `.trim();
+    </script>
+</body>
+</html>
