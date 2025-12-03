@@ -13,6 +13,11 @@ const router = createRouter({
       path: '/physics',
       name: 'physics',
       component: () => import('../views/PhysicsView.vue')
+    },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('../views/ElectricityDashboardView.vue')
     }
   ]
 })

@@ -1,7 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm install)"
+      "Bash(npm install)",
+      "Bash(npm install element-plus vue-draggable-next)",
+      "Bash(cat:*)",
+      "Bash(echo:*)",
+      "Bash(npm run build)"
     ],
     "deny": [],
     "ask": []

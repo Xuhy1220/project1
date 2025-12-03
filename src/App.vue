@@ -5,10 +5,13 @@
       <nav class="nav">
         <router-link to="/" class="nav-link" active-class="active">Home</router-link>
         <router-link to="/physics" class="nav-link" active-class="active">Physics Demo</router-link>
+        <router-link to="/dashboard" class="nav-link" active-class="active">Electricity Dashboard</router-link>
       </nav>
     </header>
     <main class="main">
-      <router-view />
+      <transition name="page" mode="out-in">
+        <router-view />
+      </transition>
     </main>
   </div>
 </template>
@@ -63,5 +66,17 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
+}
+
+/* 页面切换过渡动画 */
+.page-enter-active,
+.page-leave-active {
+  transition: all 0.3s ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
 }
 </style>
