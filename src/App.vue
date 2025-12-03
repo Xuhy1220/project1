@@ -9,9 +9,11 @@
       </nav>
     </header>
     <main class="main">
-      <transition name="page" mode="out-in">
-        <router-view />
-      </transition>
+      <router-view v-slot="{ Component }">
+        <transition name="page" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
     </main>
   </div>
 </template>

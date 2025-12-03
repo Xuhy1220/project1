@@ -65,6 +65,13 @@ export const useElectricityData = () => {
     trend: generateRandomData('day', 30), // 默认显示30天数据
     province: generateProvinceData()
   })
+
+  // 调试信息
+  console.log('useElectricityData - Initial data:', data.value)
+  console.log('useElectricityData - Initial metrics:', data.value.metrics)
+  console.log('useElectricityData - Initial trend data length:', data.value.trend.length)
+  console.log('useElectricityData - Initial province data:', data.value.province)
+
   const loading = ref(false)
   const refreshInterval = ref(null)
 
@@ -75,6 +82,7 @@ export const useElectricityData = () => {
 
   // 获取数据
   const fetchData = async (dimension = 'day') => {
+    console.log('useElectricityData - fetchData called with dimension:', dimension)
     loading.value = true
     await simulateDelay()
 
@@ -95,22 +103,48 @@ export const useElectricityData = () => {
           trendCount = 30
       }
 
+      console.log('useElectricityData - Generating trend data with count:', trendCount)
+
       // 更新数据
       data.value = {
         metrics: generateMetricData(),
         trend: generateRandomData(dimension, trendCount),
         province: generateProvinceData()
       }
+
+      console.log('useElectricityData - Data updated successfully:', data.value)
+      console.log('useElectricityData - New metrics:', data.value.metrics)
+      console.log('useElectricityData - New trend data length:', data.value.trend.length)
+      console.log('useElectricityData - New province data:', data.value.province)
     } catch (error) {
       console.error('获取数据失败:', error)
     } finally {
       loading.value = false
+      console.log('useElectricityData - fetchData completed, loading:', loading.value)
     }
   }
 
   // 刷新数据
   const refreshData = async (dimension = 'day') => {
+    console.log('useElectricityData - refreshData called')
     await fetchData(dimension)
+  }
+
+  // 测试数据更新功能
+  const testDataUpdate = () => {
+    console.log('useElectricityData - testDataUpdate called')
+
+    // 更新部分数据
+    data.value.metrics = generateMetricData()
+
+    // 添加一些新的趋势数据
+    const newTrendData = generateRandomData('day', 5)
+    data.value.trend = [...data.value.trend.slice(-25), ...newTrendData]
+
+    // 更新省份数据
+    data.value.province = generateProvinceData()
+
+    console.log('useElectricityData - 数据更新完成')
   }
 
   // 自动刷新数据（可选功能）
@@ -141,6 +175,7 @@ export const useElectricityData = () => {
     loading,
     fetchData,
     refreshData,
+    testDataUpdate,
     startAutoRefresh,
     stopAutoRefresh
   }

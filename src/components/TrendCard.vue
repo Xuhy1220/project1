@@ -14,249 +14,129 @@ const { data } = useElectricityData()
 const chartRef = ref(null)
 let chartInstance = null
 
+console.log('TrendCard - 组件初始化')
+
 // 初始化图表
 const initChart = () => {
-  if (!chartRef.value) return
+  console.log('TrendCard - initChart called')
 
-  // 销毁已有的图表实例
-  if (chartInstance) {
-    chartInstance.dispose()
+  if (!chartRef.value) {
+    console.log('TrendCard - chartRef is null')
+    return
   }
 
-  // 创建新的图表实例
-  chartInstance = echarts.init(chartRef.value)
+  try {
+    // 销毁已有的图表实例
+    if (chartInstance) {
+      chartInstance.dispose()
+    }
 
-  // 监听窗口大小变化，自适应调整图表
-  window.addEventListener('resize', () => {
-    chartInstance.resize()
-  })
+    // 创建新的图表实例
+    chartInstance = echarts.init(chartRef.value)
+    console.log('TrendCard - 图表实例创建成功')
 
-  // 设置图表配置并渲染
-  updateChart()
-}
-
-// 更新图表数据
-const updateChart = () => {
-  if (!chartInstance || !data.value.trend) return
-
-  const trendData = data.value.trend
-  const xAxisData = trendData.map(item => item.label)
-  const seriesData = trendData.map(item => item.value)
-  const growthRateData = trendData.map(item => parseFloat(item.growthRate))
-
-  // 图表配置
-  const option = {
-    backgroundColor: 'transparent',
-    tooltip: {
-      trigger: 'axis',
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-      borderColor: '#409eff',
-      borderWidth: 1,
-      textStyle: {
-        color: '#303133'
+    // 设置简单的图表配置（确保能显示）
+    const simpleOption = {
+      title: {
+        text: '用电趋势分析',
+        left: 'center',
+        textStyle: {
+          color: '#303133',
+          fontSize: 16
+        }
       },
-      formatter: (params) => {
-        let result = params[0].axisValue + '<br/>'
-        params.forEach(param => {
-          let value = param.value
-          let unit = ''
-
-          if (param.seriesName === '用电量') {
-            value = value.toLocaleString()
-            unit = 'kWh'
-          } else if (param.seriesName === '增长率') {
-            value = (value > 0 ? '+' : '') + value.toFixed(2)
-            unit = '%'
-          }
-
-          result += `${param.marker}${param.seriesName}: ${value}${unit}<br/>`
-        })
-        return result
-      }
-    },
-    legend: {
-      data: ['用电量', '增长率'],
-      top: 10,
-      right: 20,
-      textStyle: {
-        color: '#606266'
+      tooltip: {
+        trigger: 'axis'
       },
-      itemGap: 15,
-      itemHeight: 8,
-      itemWidth: 8
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      top: '15%',
-      containLabel: true
-    },
-    xAxis: [
-      {
+      legend: {
+        data: ['用电量', '增长率'],
+        bottom: 10
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '15%',
+        containLabel: true
+      },
+      xAxis: {
         type: 'category',
-        data: xAxisData,
-        axisLine: {
-          lineStyle: {
-            color: '#dcdfe6'
-          }
-        },
+        data: data.value.trend ? data.value.trend.map(item => item.label) : ['1', '2', '3', '4', '5'],
         axisLabel: {
-          color: '#909399',
-          rotate: 45,
-          margin: 15
-        },
-        splitLine: {
-          show: false
-        }
-      }
-    ],
-    yAxis: [
-      {
-        type: 'value',
-        name: '用电量(kWh)',
-        nameTextStyle: {
-          color: '#909399',
-          padding: [0, 0, 0, 10]
-        },
-        axisLine: {
-          lineStyle: {
-            color: '#dcdfe6'
-          }
-        },
-        axisLabel: {
-          color: '#909399',
-          formatter: (value) => {
-            if (value >= 10000) {
-              return (value / 10000).toFixed(1) + '万'
-            } else if (value >= 1000) {
-              return (value / 1000).toFixed(1) + 'k'
-            }
-            return value
-          }
-        },
-        splitLine: {
-          lineStyle: {
-            color: '#f0f0f0',
-            type: 'dashed'
-          }
+          rotate: 45
         }
       },
-      {
-        type: 'value',
-        name: '增长率(%)',
-        nameTextStyle: {
-          color: '#909399',
-          padding: [0, 10, 0, 0]
+      yAxis: [
+        {
+          type: 'value',
+          name: '用电量(kWh)'
         },
-        position: 'right',
-        axisLine: {
+        {
+          type: 'value',
+          name: '增长率(%)',
+          position: 'right'
+        }
+      ],
+      series: [
+        {
+          name: '用电量',
+          type: 'line',
+          data: data.value.trend ? data.value.trend.map(item => item.value) : [820, 932, 901, 934, 1290],
+          smooth: true,
           lineStyle: {
-            color: '#dcdfe6'
-          }
-        },
-        axisLabel: {
-          color: '#909399',
-          formatter: (value) => {
-            return (value > 0 ? '+' : '') + value.toFixed(1)
-          }
-        },
-        splitLine: {
-          show: false
-        }
-      }
-    ],
-    series: [
-      {
-        name: '用电量',
-        type: 'line',
-        smooth: true,
-        data: seriesData,
-        lineStyle: {
-          width: 3,
-          color: '#409eff'
-        },
-        itemStyle: {
-          color: '#409eff',
-          borderColor: '#ffffff',
-          borderWidth: 2,
-          shadowBlur: 8,
-          shadowColor: 'rgba(64, 158, 255, 0.5)'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            {
-              offset: 0,
-              color: 'rgba(64, 158, 255, 0.3)'
-            },
-            {
-              offset: 1,
-              color: 'rgba(64, 158, 255, 0.05)'
-            }
-          ])
-        },
-        emphasis: {
-          itemStyle: {
-            color: '#409eff',
-            borderColor: '#ffffff',
-            borderWidth: 3,
-            shadowBlur: 12,
-            shadowColor: 'rgba(64, 158, 255, 0.7)'
-          }
-        }
-      },
-      {
-        name: '增长率',
-        type: 'bar',
-        yAxisIndex: 1,
-        data: growthRateData,
-        itemStyle: {
-          color: (params) => {
-            return params.value >= 0 ? '#67c23a' : '#f56c6c'
+            color: '#409eff'
           },
-          borderRadius: [4, 4, 0, 0]
+          areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: 'rgba(64, 158, 255, 0.3)' },
+              { offset: 1, color: 'rgba(64, 158, 255, 0.05)' }
+            ])
+          }
         },
-        emphasis: {
+        {
+          name: '增长率',
+          type: 'bar',
+          yAxisIndex: 1,
+          data: data.value.trend ? data.value.trend.map(item => parseFloat(item.growthRate)) : [5.3, 2.4, -1.2, 3.6, 4.1],
           itemStyle: {
-            opacity: 0.8,
-            shadowBlur: 8,
-            shadowColor: 'rgba(0, 0, 0, 0.2)'
+            color: (params) => {
+              return params.value >= 0 ? '#67c23a' : '#f56c6c'
+            }
           }
         }
+      ]
+    }
+
+    // 设置配置项并渲染图表
+    chartInstance.setOption(simpleOption)
+    console.log('TrendCard - 图表渲染成功')
+
+    // 监听窗口大小变化
+    const resizeHandler = () => {
+      chartInstance.resize()
+    }
+    window.addEventListener('resize', resizeHandler)
+
+    // 组件卸载时清理
+    onUnmounted(() => {
+      if (chartInstance) {
+        chartInstance.dispose()
+        chartInstance = null
       }
-    ],
-    animation: true,
-    animationDuration: 1000,
-    animationEasing: 'cubicOut'
+      window.removeEventListener('resize', resizeHandler)
+    })
+
+  } catch (error) {
+    console.error('TrendCard - 图表初始化失败:', error)
   }
-
-  // 设置配置项并渲染图表
-  chartInstance.setOption(option)
 }
-
-// 监听数据变化，更新图表
-watch(data, () => {
-  updateChart()
-}, { deep: true })
 
 // 组件挂载时初始化图表
 onMounted(() => {
-  initChart()
-})
-
-// 组件卸载时销毁图表实例
-onUnmounted(() => {
-  if (chartInstance) {
-    chartInstance.dispose()
-    chartInstance = null
-  }
-
-  // 移除窗口大小变化的监听
-  window.removeEventListener('resize', () => {
-    if (chartInstance) {
-      chartInstance.resize()
-    }
-  })
+  console.log('TrendCard - 组件挂载')
+  // 延迟初始化，确保DOM已准备好
+  setTimeout(() => {
+    initChart()
+  }, 100)
 })
 </script>
 

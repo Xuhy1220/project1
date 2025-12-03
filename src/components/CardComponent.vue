@@ -53,18 +53,27 @@
       </div>
     </div>
 
-    <!-- 卡片内容区域（带过渡动画） -->
-    <transition name="card-content">
-      <div v-if="!card.collapsed" class="card-content">
-        <!-- 根据卡片类型渲染不同的内容组件 -->
-        <MetricCard v-if="card.type === 'metric'" />
-        <TrendCard v-if="card.type === 'trend'" />
-        <ProvinceCard v-if="card.type === 'province'" />
+    <!-- 卡片内容区域（确保能正确渲染） -->
+    <div v-if="!isCollapsed" class="card-content">
+      <!-- 根据卡片类型渲染不同的内容组件 -->
+      <div v-if="card.type === 'metric'">
+        <MetricCard />
       </div>
-    </transition>
+      <div v-else-if="card.type === 'trend'">
+        <TrendCard />
+      </div>
+      <div v-else-if="card.type === 'province'">
+        <ProvinceCard />
+      </div>
+      <div v-else>
+        <div style="padding: 20px; text-align: center; color: #999;">
+          未知卡片类型: {{ card.type }}
+        </div>
+      </div>
+    </div>
 
     <!-- 卡片折叠状态的提示 -->
-    <div v-if="card.collapsed" class="card-collapsed-hint">
+    <div v-if="isCollapsed" class="card-collapsed-hint">
       <el-icon><Document /></el-icon>
       <span>卡片已折叠，点击展开</span>
     </div>
@@ -102,6 +111,19 @@ const props = defineProps({
     default: () => ({})
   }
 })
+
+// 调试信息
+console.log('CardComponent - 渲染卡片:', props.card)
+console.log('CardComponent - 卡片类型:', props.card.type)
+
+// 确保卡片默认是展开状态
+const isCollapsed = ref(props.card.collapsed || false)
+
+// 处理折叠/展开
+const handleToggleCollapseLocal = () => {
+  isCollapsed.value = !isCollapsed.value
+  emit('toggle-collapse', props.card.id)
+}
 
 // Emits
 const emit = defineEmits(['toggle-collapse', 'update', 'refresh'])

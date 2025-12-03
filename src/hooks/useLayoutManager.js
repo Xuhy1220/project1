@@ -22,7 +22,25 @@ const presetLayouts = {
 export const useLayoutManager = (data) => {
   const selectedLayout = ref('layout1')
   const cardStates = ref(new Map()) // 存储卡片的状态（折叠/展开）
-  const currentCards = ref([...presetLayouts[selectedLayout.value]])
+
+  // 调试信息
+  console.log('useLayoutManager - presetLayouts:', presetLayouts)
+  console.log('useLayoutManager - selectedLayout.value:', selectedLayout.value)
+  console.log('useLayoutManager - presetLayouts[selectedLayout.value]:', presetLayouts[selectedLayout.value])
+
+  // 检查presetLayouts是否有效
+  if (!presetLayouts[selectedLayout.value]) {
+    console.error('useLayoutManager - presetLayouts[selectedLayout.value] is undefined!', {
+      selectedLayout: selectedLayout.value,
+      availableLayouts: Object.keys(presetLayouts)
+    })
+  }
+
+  const currentCards = ref([...(presetLayouts[selectedLayout.value] || [])])
+
+  // 调试信息
+  console.log('useLayoutManager - currentCards.value:', currentCards.value)
+  console.log('useLayoutManager - currentCards.value.length:', currentCards.value.length)
 
   // 初始化卡片状态
   const initCardStates = (cards) => {
@@ -108,7 +126,13 @@ export const useLayoutManager = (data) => {
   // 监听当前卡片变化，处理拖拽后的位置更新
   watch(currentCards, (newCards) => {
     if (newCards && newCards.length > 0) {
-      handleCardPositionChange(newCards)
+      // 只更新卡片状态中的位置信息，不更新currentCards本身
+      newCards.forEach((card, index) => {
+        const cardState = cardStates.value.get(card.id)
+        if (cardState) {
+          cardState.position = index
+        }
+      })
     }
   }, { deep: true })
 

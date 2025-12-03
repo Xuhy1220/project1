@@ -14,6 +14,9 @@ const { data } = useElectricityData()
 const chartRef = ref(null)
 let chartInstance = null
 
+// 存储窗口大小变化的回调函数
+let resizeHandler = null
+
 // 初始化图表
 const initChart = () => {
   if (!chartRef.value) return
@@ -26,10 +29,13 @@ const initChart = () => {
   // 创建新的图表实例
   chartInstance = echarts.init(chartRef.value)
 
-  // 监听窗口大小变化，自适应调整图表
-  window.addEventListener('resize', () => {
+  // 定义窗口大小变化的回调函数
+  resizeHandler = () => {
     chartInstance.resize()
-  })
+  }
+
+  // 监听窗口大小变化，自适应调整图表
+  window.addEventListener('resize', resizeHandler)
 
   // 设置图表配置并渲染
   updateChart()
@@ -37,7 +43,17 @@ const initChart = () => {
 
 // 更新图表数据
 const updateChart = () => {
-  if (!chartInstance || !data.value.province) return
+  console.log('ProvinceCard updateChart called:', data.value)
+
+  if (!chartInstance) {
+    console.log('ProvinceCard chartInstance not initialized')
+    return
+  }
+
+  if (!data.value.province) {
+    console.log('ProvinceCard province data not available')
+    return
+  }
 
   const provinceData = data.value.province
   const chartData = provinceData.map(item => ({
@@ -45,6 +61,8 @@ const updateChart = () => {
     value: item.value,
     percentage: item.percentage
   }))
+
+  console.log('ProvinceCard chart data:', chartData)
 
   // 图表配置
   const option = {
@@ -65,15 +83,15 @@ const updateChart = () => {
     },
     legend: {
       orient: 'vertical',
-      left: 'left',
+      left: '5%',
       top: 'center',
       textStyle: {
         color: '#606266',
-        fontSize: 12
+        fontSize: 11
       },
-      itemGap: 12,
-      itemHeight: 8,
-      itemWidth: 8,
+      itemGap: 10,
+      itemHeight: 7,
+      itemWidth: 7,
       formatter: (name) => {
         const dataItem = chartData.find(item => item.name === name)
         if (dataItem) {
@@ -86,14 +104,14 @@ const updateChart = () => {
       {
         name: '省份用电占比',
         type: 'pie',
-        radius: ['40%', '70%'],
-        center: ['70%', '50%'],
-        avoidLabelOverlap: false,
+        radius: ['42%', '72%'],
+        center: ['68%', '50%'],
+        avoidLabelOverlap: true,
         itemStyle: {
-          borderRadius: 8,
+          borderRadius: 6,
           borderColor: '#fff',
-          borderWidth: 2,
-          shadowBlur: 10,
+          borderWidth: 1.5,
+          shadowBlur: 8,
           shadowColor: 'rgba(0, 0, 0, 0.1)'
         },
         label: {
@@ -101,15 +119,15 @@ const updateChart = () => {
           position: 'outside',
           formatter: '{b}: {d}%',
           color: '#606266',
-          fontSize: 12,
-          distance: 15,
+          fontSize: 11,
+          distance: 12,
           rich: {
             name: {
-              fontSize: 12,
+              fontSize: 11,
               color: '#606266'
             },
             percentage: {
-              fontSize: 12,
+              fontSize: 11,
               color: '#303133',
               fontWeight: 'bold'
             }
@@ -118,18 +136,18 @@ const updateChart = () => {
         emphasis: {
           label: {
             show: true,
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: 'bold'
           },
           itemStyle: {
-            shadowBlur: 20,
+            shadowBlur: 15,
             shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.3)'
+            shadowColor: 'rgba(0, 0, 0, 0.25)'
           }
         },
         labelLine: {
           show: true,
-          length: 15,
+          length: 12,
           length2: 10,
           lineStyle: {
             color: '#dcdfe6'
@@ -165,11 +183,10 @@ onUnmounted(() => {
   }
 
   // 移除窗口大小变化的监听
-  window.removeEventListener('resize', () => {
-    if (chartInstance) {
-      chartInstance.resize()
-    }
-  })
+  if (resizeHandler) {
+    window.removeEventListener('resize', resizeHandler)
+    resizeHandler = null
+  }
 })
 </script>
 
@@ -177,13 +194,15 @@ onUnmounted(() => {
 .province-card-container {
   width: 100%;
   height: 100%;
-  min-height: 300px;
+  min-height: 280px;
+  max-height: 320px;
 }
 
 .chart-container {
   width: 100%;
   height: 100%;
-  min-height: 300px;
+  min-height: 280px;
+  max-height: 320px;
   transition: all 0.3s ease;
 }
 
